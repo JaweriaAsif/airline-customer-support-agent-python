@@ -1228,7 +1228,7 @@ wheels = [
 
 [[package]]
 name = "relai"
-version = "0.1.12"
+version = "0.1.24"
 source = { registry = "http://localhost:8889/sdk/simple/" }
 dependencies = [
     { name = "aiohttp" },
@@ -1237,7 +1237,7 @@ dependencies = [
     { name = "tenacity" },
 ]
 wheels = [
-    { url = "http://localhost:8889/sdk/files/relai-0.1.12-py3-none-any.whl" },
+    { url = "http://localhost:8889/sdk/files/relai-0.1.24-py3-none-any.whl" },
 ]
 
 [[package]]
@@ -1249,7 +1249,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "relai", specifier = "==0.1.12", index = "http://localhost:8889/sdk/simple/" }]
+requires-dist = [{ name = "relai", specifier = "==0.1.24", index = "http://localhost:8889/sdk/simple/" }]
 
 [[package]]
 name = "requests"

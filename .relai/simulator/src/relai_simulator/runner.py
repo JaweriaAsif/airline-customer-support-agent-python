@@ -61,12 +61,11 @@ async def run_loaded_environment(
             transcript_writer=transcript,
             continue_on_error=True,
         )
-        simulation_result = _transcript_to_simulation_result(
-            transcript,
+        simulation_result = transcript.to_simulation_result(
             final_output=simulation_result.final_output,
             stop_reason=simulation_result.stop_reason,
             metadata=simulation_result.metadata,
-            timings=getattr(simulation_result, "timings", None),
+            timings=simulation_result.timings,
         )
 
     if result_json_path is not None:
@@ -170,12 +169,11 @@ async def _run_agent_environment(
             recorded_mock_calls = len(mock_app.tool_mock_calls)
             turn_index += 1
 
-    return _transcript_to_simulation_result(
-        transcript,
+    return transcript.to_simulation_result(
         final_output=final_output,
         stop_reason=stop_reason,
         metadata={"target": _target_label(learning_environment)},
-        timings=_build_simulation_timings(total_duration_ms),
+        timings=relai.SimulationTimings(total_duration_ms=total_duration_ms),
     )
 
 
@@ -268,39 +266,6 @@ def _optional_string(value: object) -> str | None:
     if value is None:
         return None
     return str(value)
-
-
-def _build_simulation_timings(total_duration_ms: int) -> object | None:
-    timings_type = getattr(relai, "SimulationTimings", None)
-    if timings_type is None:
-        return None
-    try:
-        return timings_type(total_duration_ms=total_duration_ms)
-    except TypeError:
-        return None
-
-
-def _transcript_to_simulation_result(
-    transcript: relai.TranscriptWriter,
-    *,
-    final_output: object | None,
-    stop_reason: str | None,
-    metadata: dict[str, object],
-    timings: object | None = None,
-) -> relai.SimulationResult:
-    kwargs: dict[str, object] = {
-        "final_output": final_output,
-        "stop_reason": stop_reason,
-        "metadata": metadata,
-    }
-    if timings is not None:
-        try:
-            parameters = inspect.signature(transcript.to_simulation_result).parameters
-        except (TypeError, ValueError):
-            parameters = {}
-        if "timings" in parameters:
-            kwargs["timings"] = timings
-    return transcript.to_simulation_result(**kwargs)
 
 
 def _parse_args() -> argparse.Namespace:
