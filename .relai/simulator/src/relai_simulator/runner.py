@@ -221,50 +221,6 @@ def _target_label(learning_environment: relai.RELAIEnvironment) -> str:
     return getattr(target, "type", "agent")
 
 
-def _build_simulation_timings(total_duration_ms: int) -> object | None:
-    simulation_timings_class = getattr(relai, "SimulationTimings", None)
-    if simulation_timings_class is None:
-        return None
-    try:
-        return simulation_timings_class(total_duration_ms=total_duration_ms)
-    except TypeError:
-        return None
-
-
-def _transcript_to_simulation_result(
-    transcript: relai.TranscriptWriter,
-    *,
-    final_output: object | None,
-    stop_reason: str | None,
-    metadata: dict[str, object],
-    timings: object | None = None,
-) -> relai.SimulationResult:
-    kwargs: dict[str, object] = {
-        "final_output": final_output,
-        "stop_reason": stop_reason,
-        "metadata": metadata,
-    }
-    if timings is not None and _callable_accepts_keyword(
-        transcript.to_simulation_result,
-        "timings",
-    ):
-        kwargs["timings"] = timings
-    return transcript.to_simulation_result(**kwargs)
-
-
-def _callable_accepts_keyword(func: Any, keyword: str) -> bool:
-    try:
-        parameters = inspect.signature(func).parameters.values()
-    except (TypeError, ValueError):
-        return False
-    for parameter in parameters:
-        if parameter.kind is inspect.Parameter.VAR_KEYWORD:
-            return True
-        if parameter.name == keyword:
-            return True
-    return False
-
-
 def _safe_metadata(metadata: dict[str, object]) -> dict[str, object]:
     safe: dict[str, object] = {}
     reserved: dict[str, object] = {}
@@ -312,6 +268,39 @@ def _optional_string(value: object) -> str | None:
     if value is None:
         return None
     return str(value)
+
+
+def _build_simulation_timings(total_duration_ms: int) -> object | None:
+    timings_type = getattr(relai, "SimulationTimings", None)
+    if timings_type is None:
+        return None
+    try:
+        return timings_type(total_duration_ms=total_duration_ms)
+    except TypeError:
+        return None
+
+
+def _transcript_to_simulation_result(
+    transcript: relai.TranscriptWriter,
+    *,
+    final_output: object | None,
+    stop_reason: str | None,
+    metadata: dict[str, object],
+    timings: object | None = None,
+) -> relai.SimulationResult:
+    kwargs: dict[str, object] = {
+        "final_output": final_output,
+        "stop_reason": stop_reason,
+        "metadata": metadata,
+    }
+    if timings is not None:
+        try:
+            parameters = inspect.signature(transcript.to_simulation_result).parameters
+        except (TypeError, ValueError):
+            parameters = {}
+        if "timings" in parameters:
+            kwargs["timings"] = timings
+    return transcript.to_simulation_result(**kwargs)
 
 
 def _parse_args() -> argparse.Namespace:

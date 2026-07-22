@@ -5,13 +5,13 @@
       "name": "OPENAI_API_KEY",
       "required": false,
       "sensitive": true,
-      "reason": "Enables the default OpenAI-backed agent run path."
+      "reason": "If set, the airline support agent uses the default OpenAI Agents SDK model path."
     },
     {
       "name": "ANTHROPIC_API_KEY",
       "required": false,
       "sensitive": true,
-      "reason": "Enables the Anthropic LiteLLM fallback when OPENAI_API_KEY is not set."
+      "reason": "If OPENAI_API_KEY is not set, this enables the LiteLLM Anthropic model selected by the agent."
     }
   ],
   "files": []

@@ -2,46 +2,45 @@
   "schema_version": "relai.learning_env_context.v1",
   "agent": {
     "entrypoint": "airline_support.agent:create_airline_agent",
-    "runner_summary": "Runs the OpenAI Agents airline support agent through a thin simulator adapter that accepts plain user-message strings."
+    "runner_summary": "Creates the OpenAI Agents SDK airline support agent and runs raw user-message strings through a stateful simulator adapter that preserves prior turns."
   },
   "components": [
     {
       "id": "lookup_booking",
       "import_path": "airline_support.agent:lookup_booking",
-      "when_to_use": "Booking lookup failures, confirmation-code handling issues, or incorrect booking details in the final answer.",
+      "when_to_use": "Use for booking lookup failures or when you want to score the booking lookup tool directly.",
       "live_mock_targets": [],
       "required_mock_targets": [],
-      "input_guidance": "Use named kwargs that match the tool schema, especially confirmation_code with a demo code like SKY123 or BAY777.",
-      "output_guidance": "Evaluate whether the returned booking summary matches the demo booking record or correctly reports that no booking was found."
+      "input_guidance": "Use FixedComponentInput(kwargs={\"confirmation_code\": \"SKY123\"}) with a demo confirmation code string.",
+      "output_guidance": "Evaluate whether the returned text includes the passenger, route, departure, seat, and status for the requested booking."
     },
     {
       "id": "baggage_policy",
       "import_path": "airline_support.agent:baggage_policy",
-      "when_to_use": "Baggage-policy mistakes or incorrect ticket-type normalization in the agent response.",
+      "when_to_use": "Use for baggage policy accuracy or brevity checks against the direct tool response.",
       "live_mock_targets": [],
       "required_mock_targets": [],
-      "input_guidance": "Use named kwargs with ticket_type set to values such as standard, basic economy, or business.",
-      "output_guidance": "Evaluate whether the returned baggage policy matches the expected policy text for the selected ticket type."
+      "input_guidance": "Use FixedComponentInput(kwargs={\"ticket_type\": \"basic economy\"}) with the ticket type as a named string argument.",
+      "output_guidance": "Evaluate whether the policy text matches the requested fare class without inventing extra baggage allowances."
     },
     {
       "id": "change_seat",
       "import_path": "airline_support.agent:change_seat",
-      "when_to_use": "Seat-change behaviors, confirmation-code validation, or seat-update confirmations need isolated testing.",
+      "when_to_use": "Use for seat-change behavior, especially confirmation-code handling and seat update wording.",
       "live_mock_targets": [],
       "required_mock_targets": [],
-      "input_guidance": "Use named kwargs confirmation_code and requested_seat; prefer mocking this tool in agent scenarios that should avoid mutating demo state.",
-      "output_guidance": "Evaluate whether the tool confirms the seat update for valid codes and rejects invalid confirmation codes."
+      "input_guidance": "Use FixedComponentInput(kwargs={\"confirmation_code\": \"SKY123\", \"requested_seat\": \"14C\"}) with named string arguments.",
+      "output_guidance": "Evaluate whether the tool reports success for valid confirmation codes and refuses changes when the code is invalid."
     }
   ],
   "log_notes": [
-    "Agent-turn learning environments should pass a plain string user message as FixedTurn.content. Do not wrap the message in JSON.",
-    "Demo confirmation codes in the seeded data are SKY123 and BAY777.",
-    "change_seat mutates in-memory booking state for the current simulator process; mock it when scenario isolation matters."
+    "Agent environments must pass the raw user message string directly in FixedTurn.content; the adapter does not expect a wrapped JSON object.",
+    "Multi-turn agent environments should keep using raw string turns; the simulator adapter preserves prior user and assistant messages within a single run.",
+    "If both OPENAI_API_KEY and ANTHROPIC_API_KEY are set, the project selects OpenAI."
   ],
   "learning_env_guidance": [
-    "Set at least one of OPENAI_API_KEY or ANTHROPIC_API_KEY before running agent simulations.",
-    "For agent simulations, set FixedTurn.content to the raw user utterance string exactly as the user would type it in the terminal chat.",
-    "Prefer OpenAI-backed runs when OPENAI_API_KEY is available; this project chooses OpenAI whenever both OPENAI_API_KEY and ANTHROPIC_API_KEY are set.",
-    "If only ANTHROPIC_API_KEY is available, the project uses the LiteLLM Anthropic model path configured in airline_support.models."
+    "Use agent environments when you want to evaluate the full assistant response to a raw user message string such as \"Please look up booking SKY123.\"",
+    "Prefer component environments for deterministic tool-level checks because the direct FunctionTool inputs are named JSON kwargs and do not require model calls.",
+    "Set at least one of OPENAI_API_KEY or ANTHROPIC_API_KEY before running agent environments; if only ANTHROPIC_API_KEY is set, the agent uses the built-in litellm/anthropic/claude-sonnet-5 model selection."
   ]
 }

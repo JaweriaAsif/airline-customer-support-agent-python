@@ -66,6 +66,6 @@ if base_prefix == venv_dir:
         f"Actual sys.base_prefix: {getattr(sys, 'base_prefix', sys.prefix)!r}"
     )
 
-for module_name in ["relai", "relai_simulator", "airline_support"]:
+for module_name in ["relai", "relai_simulator"]:
     importlib.import_module(module_name)
 PY

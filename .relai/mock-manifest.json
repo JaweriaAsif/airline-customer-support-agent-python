@@ -6,7 +6,7 @@
       "target": "airline_support.agent:lookup_booking",
       "kind": "tool",
       "final_policy": "do_not_mock",
-      "reason": "Reads local demo booking data deterministically without side effects.",
+      "reason": "Booking lookup is a local, deterministic FunctionTool backed by in-memory demo data.",
       "source": "src/airline_support/agent.py",
       "cannot_mock_reason": null
     },
@@ -15,7 +15,7 @@
       "target": "airline_support.agent:baggage_policy",
       "kind": "tool",
       "final_policy": "do_not_mock",
-      "reason": "Returns a fixed local baggage policy for the requested ticket type.",
+      "reason": "Baggage policy is a local, deterministic FunctionTool that returns fixed policy text.",
       "source": "src/airline_support/agent.py",
       "cannot_mock_reason": null
     },
@@ -24,7 +24,7 @@
       "target": "airline_support.agent:change_seat",
       "kind": "tool",
       "final_policy": "mock",
-      "reason": "Mutates in-memory demo booking state, so mock it when a scenario only needs the returned confirmation.",
+      "reason": "Seat changes mutate module-level booking state, so mocks are often preferable when a scenario does not need live mutation behavior.",
       "source": "src/airline_support/agent.py",
       "cannot_mock_reason": null
     }

@@ -1,39 +1,29 @@
 from __future__ import annotations
 
 from agents import Runner
-from openai.types.responses import ResponseTextDeltaEvent
 
-from airline_support.agent import _messages_to_agent_input, create_airline_agent
-from airline_support.sessions import ChatMessage, utc_now
-
+from airline_support.agent import create_airline_agent
 from relai_simulator.adapter_contract import AgentAdapter
 from relai_simulator.adapter_contract import AgentTurnResult
 
 
 class ProjectAgentAdapter:
     def __init__(self) -> None:
-        self._agent = create_airline_agent()
-        self._messages: list[ChatMessage] = []
-        self.agent_or_tools: object | None = self._agent
+        self.agent = create_airline_agent()
+        self.agent_or_tools = self.agent
+        self._conversation: list[dict[str, str]] = []
 
     async def run_turn(self, user_input: object) -> AgentTurnResult:
         if not isinstance(user_input, str):
             raise TypeError(
-                "airline support simulator expects each turn to be a plain string user message"
+                "The airline support simulator expects FixedTurn.content to be a string."
             )
 
-        self._messages.append(
-            ChatMessage(role="user", content=user_input, created_at=utc_now())
-        )
-        assistant_message = await _run_agent_turn(self._agent, self._messages)
-
-        self._messages.append(
-            ChatMessage(
-                role="assistant",
-                content=assistant_message,
-                created_at=utc_now(),
-            )
-        )
+        self._conversation.append({"role": "user", "content": user_input})
+        result = await Runner.run(self.agent, input=list(self._conversation))
+        assistant_message = _stringify_output(getattr(result, "final_output", None))
+        if assistant_message is not None:
+            self._conversation.append({"role": "assistant", "content": assistant_message})
         return AgentTurnResult(assistant_message=assistant_message)
 
 
@@ -41,33 +31,7 @@ def build_agent_adapter() -> AgentAdapter:
     return ProjectAgentAdapter()
 
 
-async def _run_agent_turn(agent: object, messages: list[ChatMessage]) -> str:
-    agent_input = _messages_to_agent_input(messages)
-
-    run_async = getattr(Runner, "run", None)
-    if callable(run_async):
-        result = await run_async(agent, input=agent_input)
-        return _stringify_output(getattr(result, "final_output", None))
-
-    streamed_result = Runner.run_streamed(agent, input=agent_input)
-    chunks: list[str] = []
-    async for event in streamed_result.stream_events():
-        if event.type != "raw_response_event":
-            continue
-        if not isinstance(event.data, ResponseTextDeltaEvent):
-            continue
-        if event.data.delta:
-            chunks.append(event.data.delta)
-
-    if chunks:
-        return "".join(chunks)
-
-    return _stringify_output(getattr(streamed_result, "final_output", None))
-
-
-def _stringify_output(value: object) -> str:
+def _stringify_output(value: object) -> str | None:
     if value is None:
-        return ""
-    if isinstance(value, str):
-        return value
+        return None
     return str(value)
