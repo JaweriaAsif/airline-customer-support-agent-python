@@ -1,0 +1,49 @@
+{
+  "schema_version": "relai.learning_env_context.v1",
+  "agent": {
+    "entrypoint": "airline_support.agent:create_airline_agent",
+    "runner_summary": "Builds the OpenAI Agents airline support agent and runs one plain user-message string per simulator turn."
+  },
+  "components": [
+    {
+      "id": "lookup_booking",
+      "import_path": "airline_support.agent:lookup_booking",
+      "when_to_use": "Booking-lookup failures, confirmation-code handling, or grounding checks against the demo itinerary data.",
+      "live_mock_targets": [],
+      "required_mock_targets": [],
+      "input_guidance": "Use FixedComponentInput(kwargs={\"confirmation_code\": \"SKY123\"}) with a single confirmation_code string.",
+      "output_guidance": "Check the returned booking summary or missing-booking message that the agent uses in its reply."
+    },
+    {
+      "id": "baggage_policy",
+      "import_path": "airline_support.agent:baggage_policy",
+      "when_to_use": "Baggage allowance, fee, or cabin-policy behaviors that should be tested at the tool boundary.",
+      "live_mock_targets": [],
+      "required_mock_targets": [],
+      "input_guidance": "Use FixedComponentInput(kwargs={\"ticket_type\": \"standard\"}) and vary ticket_type with the policy case under test.",
+      "output_guidance": "Evaluate the baggage-policy text returned from the tool."
+    },
+    {
+      "id": "change_seat",
+      "import_path": "airline_support.agent:change_seat",
+      "when_to_use": "Seat-change flows where you need to validate confirmation-code checks or the phrasing of the seat-update result.",
+      "live_mock_targets": [],
+      "required_mock_targets": [
+        "airline_support.agent:change_seat"
+      ],
+      "input_guidance": "Use FixedComponentInput(kwargs={\"confirmation_code\": \"SKY123\", \"requested_seat\": \"14C\"}) with named kwargs matching the tool schema.",
+      "output_guidance": "Check the success or validation message returned for the seat-change request."
+    }
+  ],
+  "log_notes": [
+    "Agent learning environments must pass a plain user message string in FixedTurn.content; the simulator adapter does not accept wrapper objects.",
+    "The OpenAI Agents runtime may answer directly or call one of the three exported FunctionTool objects before producing the final assistant message.",
+    "If both OPENAI_API_KEY and ANTHROPIC_API_KEY are set, the project selects OpenAI."
+  ],
+  "learning_env_guidance": [
+    "Use a raw user utterance string for FixedTurn.content, for example \"Please look up booking SKY123.\"",
+    "Prefer live tool execution for lookup_booking and baggage_policy because both are deterministic local tools.",
+    "Mock airline_support.agent:change_seat in agent scenarios when you need deterministic seat-change outcomes without mutating the shared demo booking table.",
+    "Set either OPENAI_API_KEY or ANTHROPIC_API_KEY before running the simulator; OpenAI is chosen when both are present."
+  ]
+}
