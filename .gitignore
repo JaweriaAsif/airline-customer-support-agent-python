@@ -5,3 +5,6 @@ __pycache__/
 .ruff_cache/
 
 logs/*.jsonl
+
+# RELAI local files
+.relai/

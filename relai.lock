@@ -1,0 +1,59 @@
+{
+  "schema_version": "relai.lock.v1",
+  "agent": {
+    "uuid": "agent-e38b0fbe18934e4599c60bfca04236da",
+    "name": "airline-customer-support-pyhton"
+  },
+  "state": "8f364d3ac6dc8d7808418762baa6dae9be9aa8ac9c0fb58dcc4c5f06260c7e53",
+  "pins": {
+    "files": {
+      "learning-env-context.json": {
+        "hash": "99bc70e281fa5fd90dabff4c3ea43045d640519ffba42e89e5cead0fd044fd03"
+      },
+      "mock-manifest.json": {
+        "hash": "012339fe509c4ed386d1c5c80ac643ffcfd62393866efe8ff6ab3c3670ca5294"
+      },
+      "runtime-manifest.json": {
+        "hash": "400e2e4184a01c62c8e2ca8cfa4d11d89b9a780ee1e4cbb24803e0ab8d27d9bd"
+      },
+      "simulator": {
+        ".gitignore": {
+          "hash": "294c1008c09f18e7f51d5308bd2c0a1102213d85aeb46bbb453782ea3f5313f1"
+        },
+        "SDK_REFERENCE.md": {
+          "hash": "6c9fdaf654be727dd11c3f40c8aab348e9e64c0f266e54a83c1658cb7ee4ab66"
+        },
+        "check.sh": {
+          "hash": "f0fb94756d7bb3891e0a732a716d9b69369ba15e0516c2a05a8788970bea8126"
+        },
+        "install.sh": {
+          "hash": "8fc92f042a7ed901cebe3649f1935dacd099331b4c5da9dba951caae413f7e21"
+        },
+        "pyproject.toml": {
+          "hash": "2a32f1cd9fee5b3df9a4e3bed0988aa3bafb03a8df609c510e44d2f234eee485"
+        },
+        "run.sh": {
+          "hash": "ec71ba341689f831e7c3cf93ea4a8cd3bfa7d79a8ace780b9e0bbb3e399ac947"
+        },
+        "src/relai_simulator/__init__.py": {
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "src/relai_simulator/adapter.py": {
+          "hash": "03504ecc4f098dfa94f83b8c053b857d89c04ac3f0a70e56fa769cb7e1b2f968"
+        },
+        "src/relai_simulator/adapter_contract.py": {
+          "hash": "b52e65d7395ea83a40f366eb43598c86e804489fe63440e9c8e4bb3cbc8bfb34"
+        },
+        "src/relai_simulator/runner.py": {
+          "hash": "c73f9c9b021687e995676687d1e83507a7710029c2af0e0689774d846dc974f4"
+        },
+        "uv.lock": {
+          "hash": "e66f75fdb6f94541e344bed86ea242a77a697fcbb68f8572a7149c2e2627ec55"
+        }
+      },
+      "simulator.env.example": {
+        "hash": "e2db13d0893d0b1b7380f9b5d00096fc007def327232aeddc722cfadf6d4128e"
+      }
+    }
+  }
+}
